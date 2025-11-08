@@ -88,22 +88,21 @@ export const LoginForm = () => {
                         <p className="text-sm text-destructive">{error}</p>
                     )}
 
-                    <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-col gap-2.5 items-center">
                         <Button
                             type="submit"
-                            className="w-full h-10 bg-[#1e4c8f] hover:bg-[#1e4c8f]/90"
+                            className="w-full h-10 bg-[#1e4c8f] hover:bg-[#1e4c8f]/90 rounded-xl"
                             disabled={isLoading}
                         >
                             {isLoading ? 'Вход...' : 'Войти'}
                         </Button>
-                        <Button
+                        <button
                             type="button"
-                            variant="outline"
-                            className="w-full h-10 text-[#1e4c8f]"
+                            className="text-sm text-[#1e4c8f] hover:underline disabled:opacity-50"
                             disabled={isLoading}
                         >
                             Восстановить доступ
-                        </Button>
+                        </button>
                     </div>
                 </form>
             </Card>
