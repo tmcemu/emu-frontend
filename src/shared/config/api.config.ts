@@ -3,7 +3,7 @@
  * Contains all API endpoints and base URL configuration
  */
 
-export const API_BASE_URL = '/api';
+export const API_BASE_URL = 'http://localhost:8000/api/backend';
 
 /**
  * Account endpoints
@@ -35,7 +35,4 @@ export const ANALYSIS_ENDPOINTS = {
 /**
  * Cookie names used for authentication
  */
-export const AUTH_COOKIES = {
-    ACCESS_TOKEN: 'Access-Token',
-    REFRESH_TOKEN: 'Refresh-Token',
-} as const;
+
