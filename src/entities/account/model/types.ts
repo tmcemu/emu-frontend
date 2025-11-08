@@ -21,6 +21,7 @@ export interface LoginRequest {
 
 export interface LoginResponse {
     account_id: number;
+    account_type: AccountType;
 }
 
 export interface ChangePasswordRequest {

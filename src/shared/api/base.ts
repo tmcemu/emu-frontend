@@ -2,6 +2,7 @@ import axios, {AxiosError} from 'axios';
 import type {AxiosInstance, InternalAxiosRequestConfig} from 'axios';
 import {API_BASE_URL} from '@/shared/config/api.config';
 import {refreshToken} from './authorization';
+import {clearAuth} from '@/shared/store/authStore';
 
 /**
  * Base API Error Response
@@ -102,6 +103,9 @@ class ApiClient {
                         return this.instance(originalRequest);
                     } catch (refreshError) {
                         this.processQueue(refreshError as AxiosError);
+
+                        // Clear auth state before redirecting to login
+                        clearAuth();
 
                         // Redirect to login page
                         if (typeof window !== 'undefined') {
