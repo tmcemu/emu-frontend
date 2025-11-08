@@ -4,10 +4,5 @@
  */
 
 export type {
-  AuthTokens,
-  Session,
-  AuthorizationRequest,
-  AuthorizationResponse,
-  CheckAuthorizationResponse,
   RefreshTokenResponse,
 } from './types';

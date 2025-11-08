@@ -4,5 +4,5 @@
 
 
 export interface RefreshTokenResponse {
-  message: string;
+    message: string;
 }

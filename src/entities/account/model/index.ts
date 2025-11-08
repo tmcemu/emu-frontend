@@ -4,10 +4,10 @@
  */
 
 export type {
-  AccountType,
-  Account,
-  LoginRequest,
-  LoginResponse,
-  ChangePasswordRequest,
-  ChangePasswordResponse,
+    AccountType,
+    Account,
+    LoginRequest,
+    LoginResponse,
+    ChangePasswordRequest,
+    ChangePasswordResponse,
 } from './types';

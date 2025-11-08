@@ -4,16 +4,16 @@
  */
 
 export type {
-  AnalysisStatus,
-  Analysis,
-  CreateAnalysisRequest,
-  CreateAnalysisResponse,
-  TakeAnalysisRequest,
-  TakeAnalysisResponse,
-  RejectAnalysisRequest,
-  RejectAnalysisResponse,
-  CompleteAnalysisRequest,
-  CompleteAnalysisResponse,
-  GetAllAnalysesResponse,
-  GetNurseAnalysesResponse,
+    AnalysisStatus,
+    Analysis,
+    CreateAnalysisRequest,
+    CreateAnalysisResponse,
+    TakeAnalysisRequest,
+    TakeAnalysisResponse,
+    RejectAnalysisRequest,
+    RejectAnalysisResponse,
+    CompleteAnalysisRequest,
+    CompleteAnalysisResponse,
+    GetAllAnalysesResponse,
+    GetNurseAnalysesResponse,
 } from './types';

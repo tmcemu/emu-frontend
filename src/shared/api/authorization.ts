@@ -3,10 +3,10 @@
  * Handles token management and authorization checks
  */
 
-import { axiosInstance } from './base';
-import { AUTHORIZATION_ENDPOINTS } from '@/shared/config/api.config';
+import {axiosInstance} from './base';
+import {AUTHORIZATION_ENDPOINTS} from '@/shared/config/api.config';
 import type {
-  RefreshTokenResponse,
+    RefreshTokenResponse,
 } from '@/entities/session/model/types';
 
 /**
@@ -15,9 +15,9 @@ import type {
  * Sets new Access-Token and Refresh-Token cookies on success
  */
 export const refreshToken = async (): Promise<RefreshTokenResponse> => {
-  const response = await axiosInstance.post<RefreshTokenResponse>(
-    AUTHORIZATION_ENDPOINTS.REFRESH_TOKEN
-  );
-  return response.data;
+    const response = await axiosInstance.post<RefreshTokenResponse>(
+        AUTHORIZATION_ENDPOINTS.REFRESH_TOKEN
+    );
+    return response.data;
 };
 
