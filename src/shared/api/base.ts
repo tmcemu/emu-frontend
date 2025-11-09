@@ -68,9 +68,21 @@ class ApiClient {
             async (error: AxiosError<ApiErrorResponse>) => {
                 const originalRequest = error.config as ExtendedAxiosRequestConfig;
 
-                // Handle 401 Unauthorized or 403 Forbidden - trigger token refresh
+                // Handle 403 Forbidden - user doesn't have permission, clear auth immediately
+                if (error.response?.status === 403) {
+                    clearAuth();
+
+                    // Redirect to login page
+                    if (typeof window !== 'undefined') {
+                        window.location.href = '/login';
+                    }
+
+                    return Promise.reject(error);
+                }
+
+                // Handle 401 Unauthorized - token expired, try to refresh
                 if (
-                    (error.response?.status === 401 || error.response?.status === 403) &&
+                    error.response?.status === 401 &&
                     originalRequest &&
                     !originalRequest._retry
                 ) {

@@ -68,7 +68,7 @@ export const NurseAnalysisTable = () => {
                 <Button
                     onClick={createDraft}
                     disabled={hasDraft}
-                    className="bg-[#5B7C99] hover:bg-[#5B7C99]/90"
+                    className="bg-[#1e4c8f] hover:bg-[#1a4380] disabled:bg-gray-300 disabled:cursor-not-allowed"
                 >
                     Создать анализ
                 </Button>
@@ -78,6 +78,7 @@ export const NurseAnalysisTable = () => {
             <Table>
                 <TableHeader>
                     <TableRow>
+                        <TableHead>ID</TableHead>
                         <TableHead>Дата загрузки</TableHead>
                         <TableHead>Тип</TableHead>
                         <TableHead>Статус</TableHead>
@@ -87,6 +88,7 @@ export const NurseAnalysisTable = () => {
                     {/* Draft row */}
                     {draft && (
                         <TableRow>
+                            <TableCell>—</TableCell>
                             <TableCell>{formatDate(new Date().toISOString())}</TableCell>
                             <TableCell>
                                 <Select
@@ -188,19 +190,20 @@ export const NurseAnalysisTable = () => {
                     {/* Existing analyses */}
                     {isLoading ? (
                         <TableRow>
-                            <TableCell colSpan={3} className="text-center">
+                            <TableCell colSpan={4} className="text-center">
                                 Загрузка...
                             </TableCell>
                         </TableRow>
                     ) : analyses.length === 0 && !draft ? (
                         <TableRow>
-                            <TableCell colSpan={3} className="text-center text-muted-foreground">
+                            <TableCell colSpan={4} className="text-center text-muted-foreground">
                                 Нет анализов
                             </TableCell>
                         </TableRow>
                     ) : (
                         analyses.map((analysis) => (
                             <TableRow key={analysis.id}>
+                                <TableCell>{analysis.id}</TableCell>
                                 <TableCell>{formatDate(analysis.created_at)}</TableCell>
                                 <TableCell>{analysis.analysis_type}</TableCell>
                                 <TableCell>
@@ -219,6 +222,12 @@ export const NurseAnalysisTable = () => {
                                                     Дневник
                                                 </Button>
                                             </div>
+                                        )}
+                                        {analysis.status === 'completed' && analysis.conclusion_file_fid && (
+                                            <Button variant="ghost" size="sm">
+                                                <Download className="h-4 w-4 mr-1"/>
+                                                Результат
+                                            </Button>
                                         )}
                                     </div>
                                 </TableCell>

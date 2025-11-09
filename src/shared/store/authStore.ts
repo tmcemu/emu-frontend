@@ -11,8 +11,10 @@ interface User {
 interface AuthState {
     user: User | null;
     isAuthenticated: boolean;
+    isLoading: boolean;
     setUser: (user: User) => void;
     clearAuth: () => void;
+    setLoading: (loading: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -20,8 +22,10 @@ export const useAuthStore = create<AuthState>()(
         (set) => ({
             user: null,
             isAuthenticated: false,
+            isLoading: true,
             setUser: (user: User) => set({user, isAuthenticated: true}),
-            clearAuth: () => set({user: null, isAuthenticated: false}),
+            clearAuth: () => set({user: null, isAuthenticated: false, isLoading: false}),
+            setLoading: (loading: boolean) => set({isLoading: loading}),
         }),
         {
             name: 'auth-storage',

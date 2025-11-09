@@ -9,7 +9,13 @@ interface PrivateRouteProps {
 }
 
 export const PrivateRoute = ({children, allowedRole}: PrivateRouteProps) => {
-    const {isAuthenticated, user} = useAuthStore();
+    const {isAuthenticated, user, isLoading} = useAuthStore();
+
+    // Пока идет проверка авторизации, не показываем ничего
+    // (AuthProvider уже показывает loader)
+    if (isLoading) {
+        return null;
+    }
 
     // Если не авторизован - редирект на /login
     if (!isAuthenticated || !user) {

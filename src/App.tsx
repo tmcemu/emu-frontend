@@ -4,6 +4,7 @@ import {LoginPage} from '@/pages/login';
 import {NurseAnalysisTablePage} from '@/pages/nurse-analysis-table-page';
 import {PrivateRoute} from '@/shared/components/PrivateRoute';
 import {useAuthStore} from '@/shared/store/authStore';
+import {AuthProvider} from '@/shared/providers/AuthProvider';
 
 // Component to redirect to correct page based on user role
 function HomePage() {
@@ -20,39 +21,41 @@ function HomePage() {
 
 function App() {
     return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/login" element={<LoginPage/>}/>
-                <Route
-                    path="/nurse/analysis"
-                    element={
-                        <PrivateRoute allowedRole="nurse">
-                            <NurseAnalysisTablePage/>
-                        </PrivateRoute>
-                    }
-                />
-                <Route
-                    path="/doctor/analysis"
-                    element={
-                        <PrivateRoute allowedRole="doctor">
-                            <div className="min-h-screen flex items-center justify-center">
-                                <h1 className="text-2xl">Страница врача (в разработке)</h1>
-                            </div>
-                        </PrivateRoute>
-                    }
-                />
-                <Route
-                    path="/"
-                    element={
-                        <PrivateRoute>
-                            <HomePage />
-                        </PrivateRoute>
-                    }
-                />
-                <Route path="*" element={<Navigate to="/" replace/>}/>
-            </Routes>
-            <Toaster />
-        </BrowserRouter>
+        <AuthProvider>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/login" element={<LoginPage/>}/>
+                    <Route
+                        path="/nurse/analysis"
+                        element={
+                            <PrivateRoute allowedRole="nurse">
+                                <NurseAnalysisTablePage/>
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/doctor/analysis"
+                        element={
+                            <PrivateRoute allowedRole="doctor">
+                                <div className="min-h-screen flex items-center justify-center">
+                                    <h1 className="text-2xl">Страница врача (в разработке)</h1>
+                                </div>
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/"
+                        element={
+                            <PrivateRoute>
+                                <HomePage />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route path="*" element={<Navigate to="/" replace/>}/>
+                </Routes>
+                <Toaster />
+            </BrowserRouter>
+        </AuthProvider>
     );
 }
 
