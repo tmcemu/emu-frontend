@@ -1,6 +1,6 @@
 import {useState, useRef} from 'react';
 import {toast} from 'sonner';
-import {Download, Upload} from 'lucide-react';
+import {Download, Upload, Loader2} from 'lucide-react';
 
 import {Button} from '@/shared/ui/button';
 import {Badge} from '@/shared/ui/badge';
@@ -19,12 +19,12 @@ import {useTakeAnalysis} from '@/features/analysis/take-analysis';
 import {useCompleteAnalysis} from '@/features/analysis/complete-analysis';
 import {useRejectAnalysis} from '@/features/analysis/reject-analysis';
 import {formatDate} from '@/shared/lib';
-import {downloadStudyFile, downloadActivityDiary, downloadConclusionFile} from '@/shared/api/analysis';
+import {downloadStudyFile, downloadActivityDiary} from '@/shared/api/analysis';
 
 export const DoctorAnalysisTable = () => {
     const {analyses, isLoading, reload} = useDoctorAnalyses();
     const {take} = useTakeAnalysis();
-    const {complete} = useCompleteAnalysis();
+    const {complete, isSubmitting} = useCompleteAnalysis();
     const {reject} = useRejectAnalysis();
 
     const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
@@ -32,6 +32,8 @@ export const DoctorAnalysisTable = () => {
     const [selectedAnalysisId, setSelectedAnalysisId] = useState<number | null>(null);
     const conclusionFileInputRefs = useRef<{[key: number]: HTMLInputElement | null}>({});
     const [conclusionFiles, setConclusionFiles] = useState<{[key: number]: File}>({});
+    const [downloadingStudyIds, setDownloadingStudyIds] = useState<Set<number>>(new Set());
+    const [downloadingDiaryIds, setDownloadingDiaryIds] = useState<Set<number>>(new Set());
 
     const handleTakeAnalysis = async (analysisId: number) => {
         try {
@@ -103,6 +105,7 @@ export const DoctorAnalysisTable = () => {
     };
 
     const handleDownloadStudy = async (analysis_id: number) => {
+        setDownloadingStudyIds((prev) => new Set(prev).add(analysis_id));
         try {
             const {blob, filename} = await downloadStudyFile(analysis_id);
             const url = window.URL.createObjectURL(blob);
@@ -115,10 +118,17 @@ export const DoctorAnalysisTable = () => {
             document.body.removeChild(a);
         } catch (error) {
             toast.error('Не удалось скачать файл исследования');
+        } finally {
+            setDownloadingStudyIds((prev) => {
+                const next = new Set(prev);
+                next.delete(analysis_id);
+                return next;
+            });
         }
     };
 
     const handleDownloadDiary = async (analysis_id: number) => {
+        setDownloadingDiaryIds((prev) => new Set(prev).add(analysis_id));
         try {
             const {blob, filename} = await downloadActivityDiary(analysis_id);
             const url = window.URL.createObjectURL(blob);
@@ -131,22 +141,12 @@ export const DoctorAnalysisTable = () => {
             document.body.removeChild(a);
         } catch (error) {
             toast.error('Не удалось скачать дневник активности');
-        }
-    };
-
-    const handleDownloadConclusion = async (analysis_id: number) => {
-        try {
-            const {blob, filename} = await downloadConclusionFile(analysis_id);
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-        } catch (error) {
-            toast.error('Не удалось скачать заключение');
+        } finally {
+            setDownloadingDiaryIds((prev) => {
+                const next = new Set(prev);
+                next.delete(analysis_id);
+                return next;
+            });
         }
     };
 
@@ -170,17 +170,37 @@ export const DoctorAnalysisTable = () => {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDownloadStudy(analysis.id)}
+                            disabled={downloadingStudyIds.has(analysis.id)}
                         >
-                            <Download className="h-4 w-4 mr-1"/>
-                            Скачать исследование
+                            {downloadingStudyIds.has(analysis.id) ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 mr-1 animate-spin"/>
+                                    Загрузка...
+                                </>
+                            ) : (
+                                <>
+                                    <Download className="h-4 w-4 mr-1"/>
+                                    Скачать исследование
+                                </>
+                            )}
                         </Button>
                         <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDownloadDiary(analysis.id)}
+                            disabled={downloadingDiaryIds.has(analysis.id)}
                         >
-                            <Download className="h-4 w-4 mr-1"/>
-                            Скачать дневник
+                            {downloadingDiaryIds.has(analysis.id) ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 mr-1 animate-spin"/>
+                                    Загрузка...
+                                </>
+                            ) : (
+                                <>
+                                    <Download className="h-4 w-4 mr-1"/>
+                                    Скачать дневник
+                                </>
+                            )}
                         </Button>
 
                         {/* Conclusion file upload */}
@@ -223,9 +243,16 @@ export const DoctorAnalysisTable = () => {
                             onClick={() => handleCompleteAnalysis(analysis.id)}
                             size="sm"
                             className="bg-[#1e4c8f] hover:bg-[#1e4c8f]/90"
-                            disabled={!conclusionFiles[analysis.id]}
+                            disabled={isSubmitting || !conclusionFiles[analysis.id]}
                         >
-                            Отправить
+                            {isSubmitting ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                    Загрузка...
+                                </>
+                            ) : (
+                                'Отправить'
+                            )}
                         </Button>
                         <Button
                             onClick={() => openRejectDialog(analysis.id)}
@@ -239,7 +266,7 @@ export const DoctorAnalysisTable = () => {
 
             case 'rejected':
                 return (
-                    <div className="text-sm text-red-600">
+                    <div className="text-sm text-red-600 ml-10">
                         Причина: {analysis.rejection_comment}
                     </div>
                 );

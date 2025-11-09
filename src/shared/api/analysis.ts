@@ -18,17 +18,16 @@ import {axiosInstance} from './base';
 const extractFilename = (contentDisposition: string | undefined, fallback: string): string => {
     if (!contentDisposition) return fallback;
 
-    const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+    // First, try to find filename*=UTF-8'' (RFC 5987 format) - this is the preferred format
+    const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;\s]+)/);
+    if (utf8Match && utf8Match[1]) {
+        return decodeURIComponent(utf8Match[1]);
+    }
+
+    // Fallback to regular filename= format
+    const filenameMatch = contentDisposition.match(/filename=["']?([^;"'\s]+)["']?/);
     if (filenameMatch && filenameMatch[1]) {
-        let filename = filenameMatch[1].replace(/['"]/g, '');
-        // Decode UTF-8 filename if it's encoded
-        if (filename.includes('UTF-8')) {
-            const utf8Match = filename.match(/UTF-8''(.+)/);
-            if (utf8Match) {
-                filename = decodeURIComponent(utf8Match[1]);
-            }
-        }
-        return filename;
+        return filenameMatch[1];
     }
 
     return fallback;

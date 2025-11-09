@@ -1,5 +1,6 @@
+import {useState} from 'react';
 import {toast} from 'sonner';
-import {File, Upload, X, Download} from 'lucide-react';
+import {File, Upload, X, Download, Loader2} from 'lucide-react';
 
 import {Button} from '@/shared/ui/button';
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/shared/ui/select';
@@ -8,7 +9,7 @@ import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/s
 import {ANALYSIS_TYPES, STATUS_CONFIG, useAnalyses} from '@/entities/analysis/model';
 import {useCreateAnalysis, useDraftAnalysis} from '@/features/analysis/create-analysis';
 import {formatDate} from '@/shared/lib';
-import {downloadStudyFile, downloadActivityDiary, downloadConclusionFile} from '@/shared/api/analysis';
+import {downloadConclusionFile} from '@/shared/api/analysis';
 
 export const NurseAnalysisTable = () => {
     const {analyses, isLoading, reload} = useAnalyses();
@@ -23,6 +24,8 @@ export const NurseAnalysisTable = () => {
         setDiaryFile,
         setAnalysisType,
     } = useDraftAnalysis();
+
+    const [downloadingIds, setDownloadingIds] = useState<Set<number>>(new Set());
 
     const handleStudyFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -59,39 +62,8 @@ export const NurseAnalysisTable = () => {
         }
     };
 
-    const handleDownloadStudy = async (analysis_id: number) => {
-        try {
-            const {blob, filename} = await downloadStudyFile(analysis_id);
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-        } catch (error) {
-            toast.error('Не удалось скачать файл исследования');
-        }
-    };
-
-    const handleDownloadDiary = async (analysis_id: number) => {
-        try {
-            const {blob, filename} = await downloadActivityDiary(analysis_id);
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-        } catch (error) {
-            toast.error('Не удалось скачать дневник активности');
-        }
-    };
-
     const handleDownloadConclusion = async (analysis_id: number) => {
+        setDownloadingIds((prev) => new Set(prev).add(analysis_id));
         try {
             const {blob, filename} = await downloadConclusionFile(analysis_id);
             const url = window.URL.createObjectURL(blob);
@@ -104,6 +76,12 @@ export const NurseAnalysisTable = () => {
             document.body.removeChild(a);
         } catch (error) {
             toast.error('Не удалось скачать заключение');
+        } finally {
+            setDownloadingIds((prev) => {
+                const next = new Set(prev);
+                next.delete(analysis_id);
+                return next;
+            });
         }
     };
 
@@ -221,7 +199,14 @@ export const NurseAnalysisTable = () => {
                                         disabled={isSubmitting}
                                         className="bg-[#1e4c8f] hover:bg-[#1e4c8f]/90"
                                     >
-                                        Отправить
+                                        {isSubmitting ? (
+                                            <>
+                                                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                                Загрузка...
+                                            </>
+                                        ) : (
+                                            'Отправить'
+                                        )}
                                     </Button>
                                     <Button
                                         onClick={cancelDraft}
@@ -258,20 +243,38 @@ export const NurseAnalysisTable = () => {
                                     <TableCell>{formatDate(analysis.created_at)}</TableCell>
                                     <TableCell>{analysis.analysis_type}</TableCell>
                                     <TableCell>
-                                        <div className="flex items-center gap-2">
-                                            <Badge variant={statusConfig.variant}>
-                                                {statusConfig.label}
-                                            </Badge>
-                                            {analysis.status === 'completed' && analysis.conclusion_file_fid && (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => handleDownloadConclusion(analysis.id)}
-                                                >
-                                                    <Download className="h-4 w-4 mr-1"/>
-                                                    Результат
-                                                </Button>
-                                            )}
+                                        <div className="flex flex-col gap-2">
+                                            <div className="flex items-center gap-2">
+                                                <Badge variant={statusConfig.variant}>
+                                                    {statusConfig.label}
+                                                </Badge>
+                                                {analysis.status === 'completed' && analysis.conclusion_file_fid && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => handleDownloadConclusion(analysis.id)}
+                                                        disabled={downloadingIds.has(analysis.id)}
+                                                    >
+                                                        {downloadingIds.has(analysis.id) ? (
+                                                            <>
+                                                                <Loader2 className="h-4 w-4 mr-1 animate-spin"/>
+                                                                Загрузка...
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Download className="h-4 w-4 mr-1"/>
+                                                                Результат
+                                                            </>
+                                                        )}
+                                                    </Button>
+                                                )}
+                                                {analysis.status === 'rejected' && analysis.rejection_comment && (
+                                                    <div className="text-sm text-red-600">
+                                                        Причина: {analysis.rejection_comment}
+                                                    </div>
+                                                )}
+                                            </div>
+
                                         </div>
                                     </TableCell>
                                 </TableRow>
