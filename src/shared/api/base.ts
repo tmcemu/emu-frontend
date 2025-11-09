@@ -1,28 +1,21 @@
 import axios, {AxiosError} from 'axios';
 import type {AxiosInstance, InternalAxiosRequestConfig} from 'axios';
-import {API_BASE_URL} from '@/shared/config/api.config';
-import {refreshToken} from './authorization';
-import {clearAuth} from '@/shared/store/authStore';
 
-/**
- * Base API Error Response
- */
+import {API_BASE_URL} from '@/shared/config/api.config';
+import {clearAuth} from '@/shared/store/authStore';
+import {refreshToken} from './authorization';
+
 export interface ApiErrorResponse {
     error?: string;
     message?: string;
     detail?: string;
 }
 
-/**
- * Extended Axios request config with retry flag
- */
 interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
     _retry?: boolean;
 }
 
-/**
- * Configured Axios instance with interceptors
- */
+
 class ApiClient {
     private instance: AxiosInstance;
     private isRefreshing = false;
@@ -132,9 +125,6 @@ class ApiClient {
 const apiClient = new ApiClient();
 export const axiosInstance = apiClient.getAxiosInstance();
 
-/**
- * Helper function to extract error message from API error
- */
 export const getApiErrorMessage = (error: unknown): string => {
     if (axios.isAxiosError(error)) {
         const apiError = error as AxiosError<ApiErrorResponse>;

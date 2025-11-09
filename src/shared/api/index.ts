@@ -1,24 +1,18 @@
-/**
- * Shared API Module
- * Public API for all API clients
- */
-
-// Base axios instance and utilities
 export {axiosInstance, getApiErrorMessage} from './base';
 export type {ApiErrorResponse} from './base';
 
-// Account API
+
 export {
     loginAccount,
     changePassword,
 } from './account';
 
-// Authorization API
+
 export {
     refreshToken,
 } from './authorization';
 
-// Analysis API
+
 export {
     createAnalysis,
     takeAnalysis,

@@ -1,117 +1,61 @@
-import {useState, useEffect, useRef} from 'react';
+import {toast} from 'sonner';
+import {File, Upload, X, Download} from 'lucide-react';
+
 import {Button} from '@/shared/ui/button';
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/shared/ui/select';
 import {Badge} from '@/shared/ui/badge';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/shared/ui/table';
-import {toast} from 'sonner';
-import {getNurseAnalyses, createAnalysis} from '@/shared/api/analysis';
-import {getApiErrorMessage} from '@/shared/api/base';
-import type {Analysis} from '@/entities/analysis/model/types';
-import {File, Upload, X, Download} from 'lucide-react';
-
-const ANALYSIS_TYPES = ['ЭКГ', 'ХМЭКГ', 'Спирометрия', 'СМАД'];
-
-const STATUS_CONFIG = {
-    pending: {label: 'Ожидает', variant: 'secondary' as const},
-    in_progress: {label: 'В процессе', variant: 'default' as const},
-    completed: {label: 'Завершен', variant: 'success' as const},
-    rejected: {label: 'Отклонен', variant: 'destructive' as const},
-};
-
-interface DraftAnalysis {
-    analysisType: string;
-    studyFile: File | null;
-    diaryFile: File | null;
-}
+import {ANALYSIS_TYPES, STATUS_CONFIG, useAnalyses} from '@/entities/analysis/model';
+import {useCreateAnalysis, useDraftAnalysis} from '@/features/analysis/create-analysis';
+import {formatDate} from '@/shared/lib';
 
 export const NurseAnalysisTable = () => {
-    const [analyses, setAnalyses] = useState<Analysis[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [draft, setDraft] = useState<DraftAnalysis | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
-    const studyFileInputRef = useRef<HTMLInputElement>(null);
-    const diaryFileInputRef = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        loadAnalyses();
-    }, []);
-
-    const loadAnalyses = async () => {
-        try {
-            setIsLoading(true);
-            const response = await getNurseAnalyses();
-            setAnalyses(response.analyses);
-        } catch (error) {
-            toast.error(`Ошибка загрузки анализов: ${getApiErrorMessage(error)}`);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const handleCreateDraft = () => {
-        setDraft({
-            analysisType: ANALYSIS_TYPES[0],
-            studyFile: null,
-            diaryFile: null,
-        });
-    };
-
-    const handleCancelDraft = () => {
-        setDraft(null);
-        if (studyFileInputRef.current) studyFileInputRef.current.value = '';
-        if (diaryFileInputRef.current) diaryFileInputRef.current.value = '';
-    };
+    const {analyses, isLoading, error, reload} = useAnalyses();
+    const {create, isSubmitting} = useCreateAnalysis();
+    const {
+        draft,
+        studyFileInputRef,
+        diaryFileInputRef,
+        createDraft,
+        cancelDraft,
+        setStudyFile,
+        setDiaryFile,
+        setAnalysisType,
+    } = useDraftAnalysis();
 
     const handleStudyFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file && draft) {
-            setDraft({...draft, studyFile: file});
+        if (file) {
+            setStudyFile(file);
         }
     };
 
     const handleDiaryFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file && draft) {
-            setDraft({...draft, diaryFile: file});
+        if (file) {
+            setDiaryFile(file);
         }
     };
 
     const handleSubmit = async () => {
-        if (!draft) return;
-
-        if (!draft.studyFile || !draft.diaryFile) {
+        if (!draft?.studyFile || !draft?.diaryFile) {
             toast.error('Необходимо загрузить оба файла');
             return;
         }
 
         try {
-            setIsSubmitting(true);
-
-            await createAnalysis({
+            await create({
                 analysis_type: draft.analysisType,
                 study_file: draft.studyFile,
                 activity_diary_image: draft.diaryFile,
             });
 
             toast.success('Анализ успешно создан');
-            handleCancelDraft();
-            await loadAnalyses();
+            cancelDraft();
+            await reload();
         } catch (error) {
-            toast.error(`Не удалось создать анализ: ${getApiErrorMessage(error)}`);
-        } finally {
-            setIsSubmitting(false);
+            toast.error('Не удалось создать анализ');
         }
-    };
-
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const year = date.getFullYear();
-        const hours = String(date.getHours()).padStart(2, '0');
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        return `${day}.${month}.${year} ${hours}:${minutes}`;
     };
 
     const hasDraft = draft !== null;
@@ -122,7 +66,7 @@ export const NurseAnalysisTable = () => {
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold">Анализы</h1>
                 <Button
-                    onClick={handleCreateDraft}
+                    onClick={createDraft}
                     disabled={hasDraft}
                     className="bg-[#5B7C99] hover:bg-[#5B7C99]/90"
                 >
@@ -147,12 +91,10 @@ export const NurseAnalysisTable = () => {
                             <TableCell>
                                 <Select
                                     value={draft.analysisType}
-                                    onValueChange={(value) =>
-                                        setDraft({...draft, analysisType: value})
-                                    }
+                                    onValueChange={setAnalysisType}
                                 >
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue />
+                                        <SelectValue/>
                                     </SelectTrigger>
                                     <SelectContent>
                                         {ANALYSIS_TYPES.map((type) => (
@@ -177,7 +119,7 @@ export const NurseAnalysisTable = () => {
                                         {draft.studyFile ? (
                                             <div className="flex items-center gap-1 text-sm">
                                                 <span>{draft.studyFile.name}</span>
-                                                <File className="h-4 w-4" />
+                                                <File className="h-4 w-4"/>
                                             </div>
                                         ) : (
                                             <Button
@@ -188,7 +130,7 @@ export const NurseAnalysisTable = () => {
                                             >
                                                 <span className="flex items-center gap-1">
                                                     Загрузить исследование
-                                                    <Upload className="h-4 w-4" />
+                                                    <Upload className="h-4 w-4"/>
                                                 </span>
                                             </Button>
                                         )}
@@ -206,7 +148,7 @@ export const NurseAnalysisTable = () => {
                                         {draft.diaryFile ? (
                                             <div className="flex items-center gap-1 text-sm">
                                                 <span>{draft.diaryFile.name}</span>
-                                                <File className="h-4 w-4" />
+                                                <File className="h-4 w-4"/>
                                             </div>
                                         ) : (
                                             <Button
@@ -217,7 +159,7 @@ export const NurseAnalysisTable = () => {
                                             >
                                                 <span className="flex items-center gap-1">
                                                     Загрузить дневник
-                                                    <Upload className="h-4 w-4" />
+                                                    <Upload className="h-4 w-4"/>
                                                 </span>
                                             </Button>
                                         )}
@@ -231,12 +173,12 @@ export const NurseAnalysisTable = () => {
                                         Отправить
                                     </Button>
                                     <Button
-                                        onClick={handleCancelDraft}
+                                        onClick={cancelDraft}
                                         variant="ghost"
                                         size="icon"
                                         disabled={isSubmitting}
                                     >
-                                        <X className="h-4 w-4" />
+                                        <X className="h-4 w-4"/>
                                     </Button>
                                 </div>
                             </TableCell>
@@ -269,11 +211,11 @@ export const NurseAnalysisTable = () => {
                                         {analysis.status !== 'pending' && (
                                             <div className="flex gap-2">
                                                 <Button variant="ghost" size="sm">
-                                                    <Download className="h-4 w-4 mr-1" />
+                                                    <Download className="h-4 w-4 mr-1"/>
                                                     Исследование
                                                 </Button>
                                                 <Button variant="ghost" size="sm">
-                                                    <Download className="h-4 w-4 mr-1" />
+                                                    <Download className="h-4 w-4 mr-1"/>
                                                     Дневник
                                                 </Button>
                                             </div>

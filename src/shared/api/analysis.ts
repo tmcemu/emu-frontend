@@ -1,10 +1,3 @@
-/**
- * Analysis API Client
- * Handles medical analysis management for nurses and doctors
- */
-
-import {axiosInstance} from './base';
-import {ANALYSIS_ENDPOINTS} from '@/shared/config/api.config';
 import type {
     CreateAnalysisRequest,
     CreateAnalysisResponse,
@@ -18,11 +11,10 @@ import type {
     GetNurseAnalysesResponse,
 } from '@/entities/analysis/model/types';
 
-/**
- * Create new analysis (nurses only)
- * Uploads files as multipart/form-data
- * Requires authentication and nurse role
- */
+import {ANALYSIS_ENDPOINTS} from '@/shared/config/api.config';
+import {axiosInstance} from './base';
+
+
 export const createAnalysis = async (
     data: CreateAnalysisRequest
 ): Promise<CreateAnalysisResponse> => {
@@ -46,10 +38,7 @@ export const createAnalysis = async (
     return response.data;
 };
 
-/**
- * Take analysis for review (doctors only)
- * Requires authentication and doctor role
- */
+
 export const takeAnalysis = async (
     data: TakeAnalysisRequest
 ): Promise<TakeAnalysisResponse> => {
@@ -60,10 +49,7 @@ export const takeAnalysis = async (
     return response.data;
 };
 
-/**
- * Reject analysis (doctors only)
- * Requires authentication and doctor role
- */
+
 export const rejectAnalysis = async (
     data: RejectAnalysisRequest
 ): Promise<RejectAnalysisResponse> => {
@@ -74,11 +60,7 @@ export const rejectAnalysis = async (
     return response.data;
 };
 
-/**
- * Complete analysis with conclusion (doctors only)
- * Uploads conclusion file as multipart/form-data
- * Requires authentication and doctor role
- */
+
 export const completeAnalysis = async (
     data: CompleteAnalysisRequest
 ): Promise<CompleteAnalysisResponse> => {
@@ -98,10 +80,6 @@ export const completeAnalysis = async (
     return response.data;
 };
 
-/**
- * Get all analyses (doctors only)
- * Requires authentication and doctor role
- */
 export const getAllAnalyses = async (): Promise<GetAllAnalysesResponse> => {
     const response = await axiosInstance.get<GetAllAnalysesResponse>(
         ANALYSIS_ENDPOINTS.GET_ALL
@@ -109,10 +87,7 @@ export const getAllAnalyses = async (): Promise<GetAllAnalysesResponse> => {
     return response.data;
 };
 
-/**
- * Get analyses created by logged-in nurse (nurses only)
- * Requires authentication and nurse role
- */
+
 export const getNurseAnalyses = async (): Promise<GetNurseAnalysesResponse> => {
     const response = await axiosInstance.get<GetNurseAnalysesResponse>(
         ANALYSIS_ENDPOINTS.GET_BY_NURSE

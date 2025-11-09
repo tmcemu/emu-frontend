@@ -1,8 +1,3 @@
-/**
- * Account API Client
- * Handles user registration, login, and password management
- */
-
 import {axiosInstance} from './base';
 import {ACCOUNT_ENDPOINTS} from '@/shared/config/api.config';
 import type {
@@ -12,10 +7,7 @@ import type {
     ChangePasswordResponse,
 } from '@/entities/account/model/types';
 
-/**
- * Login existing user
- * Sets Access-Token and Refresh-Token cookies on success
- */
+
 export const loginAccount = async (
     data: LoginRequest
 ): Promise<LoginResponse> => {
@@ -26,10 +18,6 @@ export const loginAccount = async (
     return response.data;
 };
 
-/**
- * Change user password
- * Requires authentication (Access-Token cookie)
- */
 export const changePassword = async (
     data: ChangePasswordRequest
 ): Promise<ChangePasswordResponse> => {

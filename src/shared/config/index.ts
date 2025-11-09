@@ -1,7 +1,4 @@
-/**
- * Shared Configuration Module
- * Public API for configuration constants
- */
+
 
 export {
     API_BASE_URL,
