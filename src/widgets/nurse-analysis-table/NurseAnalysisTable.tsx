@@ -8,6 +8,7 @@ import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/s
 import {ANALYSIS_TYPES, STATUS_CONFIG, useAnalyses} from '@/entities/analysis/model';
 import {useCreateAnalysis, useDraftAnalysis} from '@/features/analysis/create-analysis';
 import {formatDate} from '@/shared/lib';
+import {downloadStudyFile, downloadActivityDiary, downloadConclusionFile} from '@/shared/api/analysis';
 
 export const NurseAnalysisTable = () => {
     const {analyses, isLoading, reload} = useAnalyses();
@@ -55,6 +56,54 @@ export const NurseAnalysisTable = () => {
             await reload();
         } catch (error) {
             toast.error('Не удалось создать анализ');
+        }
+    };
+
+    const handleDownloadStudy = async (analysis_id: number) => {
+        try {
+            const {blob, filename} = await downloadStudyFile(analysis_id);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            toast.error('Не удалось скачать файл исследования');
+        }
+    };
+
+    const handleDownloadDiary = async (analysis_id: number) => {
+        try {
+            const {blob, filename} = await downloadActivityDiary(analysis_id);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            toast.error('Не удалось скачать дневник активности');
+        }
+    };
+
+    const handleDownloadConclusion = async (analysis_id: number) => {
+        try {
+            const {blob, filename} = await downloadConclusionFile(analysis_id);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            toast.error('Не удалось скачать заключение');
         }
     };
 
@@ -215,18 +264,30 @@ export const NurseAnalysisTable = () => {
                                             </Badge>
                                             {analysis.status !== 'pending' && (
                                                 <div className="flex gap-2">
-                                                    <Button variant="ghost" size="sm">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => handleDownloadStudy(analysis.id)}
+                                                    >
                                                         <Download className="h-4 w-4 mr-1"/>
                                                         Исследование
                                                     </Button>
-                                                    <Button variant="ghost" size="sm">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => handleDownloadDiary(analysis.id)}
+                                                    >
                                                         <Download className="h-4 w-4 mr-1"/>
                                                         Дневник
                                                     </Button>
                                                 </div>
                                             )}
                                             {analysis.status === 'completed' && analysis.conclusion_file_fid && (
-                                                <Button variant="ghost" size="sm">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => handleDownloadConclusion(analysis.id)}
+                                                >
                                                     <Download className="h-4 w-4 mr-1"/>
                                                     Результат
                                                 </Button>

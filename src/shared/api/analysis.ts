@@ -14,6 +14,26 @@ import type {
 import {ANALYSIS_ENDPOINTS} from '@/shared/config/api.config';
 import {axiosInstance} from './base';
 
+// Helper function to extract filename from Content-Disposition header
+const extractFilename = (contentDisposition: string | undefined, fallback: string): string => {
+    if (!contentDisposition) return fallback;
+
+    const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+    if (filenameMatch && filenameMatch[1]) {
+        let filename = filenameMatch[1].replace(/['"]/g, '');
+        // Decode UTF-8 filename if it's encoded
+        if (filename.includes('UTF-8')) {
+            const utf8Match = filename.match(/UTF-8''(.+)/);
+            if (utf8Match) {
+                filename = decodeURIComponent(utf8Match[1]);
+            }
+        }
+        return filename;
+    }
+
+    return fallback;
+};
+
 
 export const createAnalysis = async (
     data: CreateAnalysisRequest
@@ -95,32 +115,41 @@ export const getNurseAnalyses = async (): Promise<GetNurseAnalysesResponse> => {
     return response.data;
 };
 
-export const downloadStudyFile = async (aid: number): Promise<Blob> => {
+export const downloadStudyFile = async (aid: number): Promise<{blob: Blob; filename: string}> => {
     const response = await axiosInstance.get(
         `${ANALYSIS_ENDPOINTS.DOWNLOAD_STUDY}/${aid}`,
         {
             responseType: 'blob',
         }
     );
-    return response.data;
+
+    const filename = extractFilename(response.headers['content-disposition'], `study_${aid}.pdf`);
+
+    return {blob: response.data, filename};
 };
 
-export const downloadActivityDiary = async (aid: number): Promise<Blob> => {
+export const downloadActivityDiary = async (aid: number): Promise<{blob: Blob; filename: string}> => {
     const response = await axiosInstance.get(
         `${ANALYSIS_ENDPOINTS.DOWNLOAD_ACTIVITY_DIARY}/${aid}`,
         {
             responseType: 'blob',
         }
     );
-    return response.data;
+
+    const filename = extractFilename(response.headers['content-disposition'], `diary_${aid}.jpg`);
+
+    return {blob: response.data, filename};
 };
 
-export const downloadConclusionFile = async (aid: number): Promise<Blob> => {
+export const downloadConclusionFile = async (aid: number): Promise<{blob: Blob; filename: string}> => {
     const response = await axiosInstance.get(
         `${ANALYSIS_ENDPOINTS.DOWNLOAD_CONCLUSION}/${aid}`,
         {
             responseType: 'blob',
         }
     );
-    return response.data;
+
+    const filename = extractFilename(response.headers['content-disposition'], `conclusion_${aid}.pdf`);
+
+    return {blob: response.data, filename};
 };

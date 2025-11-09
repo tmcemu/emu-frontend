@@ -104,11 +104,11 @@ export const DoctorAnalysisTable = () => {
 
     const handleDownloadStudy = async (analysis_id: number) => {
         try {
-            const blob = await downloadStudyFile(analysis_id);
+            const {blob, filename} = await downloadStudyFile(analysis_id);
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `study_${analysis_id}.pdf`;
+            a.download = filename;
             document.body.appendChild(a);
             a.click();
             window.URL.revokeObjectURL(url);
@@ -120,11 +120,11 @@ export const DoctorAnalysisTable = () => {
 
     const handleDownloadDiary = async (analysis_id: number) => {
         try {
-            const blob = await downloadActivityDiary(analysis_id);
+            const {blob, filename} = await downloadActivityDiary(analysis_id);
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `diary_${analysis_id}.jpg`;
+            a.download = filename;
             document.body.appendChild(a);
             a.click();
             window.URL.revokeObjectURL(url);
@@ -136,11 +136,11 @@ export const DoctorAnalysisTable = () => {
 
     const handleDownloadConclusion = async (analysis_id: number) => {
         try {
-            const blob = await downloadConclusionFile(analysis_id);
+            const {blob, filename} = await downloadConclusionFile(analysis_id);
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `conclusion_${analysis_id}.pdf`;
+            a.download = filename;
             document.body.appendChild(a);
             a.click();
             window.URL.revokeObjectURL(url);
@@ -234,22 +234,6 @@ export const DoctorAnalysisTable = () => {
                         >
                             Возврат
                         </Button>
-                    </div>
-                );
-
-            case 'completed':
-                return (
-                    <div className="flex items-center gap-2">
-                        {analysis.conclusion_file_fid && (
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleDownloadConclusion(analysis.id)}
-                            >
-                                <Download className="h-4 w-4 mr-1"/>
-                                Скачать заключение
-                            </Button>
-                        )}
                     </div>
                 );
 
