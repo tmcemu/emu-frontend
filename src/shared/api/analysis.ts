@@ -95,7 +95,7 @@ export const getNurseAnalyses = async (): Promise<GetNurseAnalysesResponse> => {
     return response.data;
 };
 
-export const downloadStudyFile = async (aid: string): Promise<Blob> => {
+export const downloadStudyFile = async (aid: number): Promise<Blob> => {
     const response = await axiosInstance.get(
         `${ANALYSIS_ENDPOINTS.DOWNLOAD_STUDY}/${aid}`,
         {
@@ -105,7 +105,7 @@ export const downloadStudyFile = async (aid: string): Promise<Blob> => {
     return response.data;
 };
 
-export const downloadActivityDiary = async (aid: string): Promise<Blob> => {
+export const downloadActivityDiary = async (aid: number): Promise<Blob> => {
     const response = await axiosInstance.get(
         `${ANALYSIS_ENDPOINTS.DOWNLOAD_ACTIVITY_DIARY}/${aid}`,
         {
@@ -115,7 +115,7 @@ export const downloadActivityDiary = async (aid: string): Promise<Blob> => {
     return response.data;
 };
 
-export const downloadConclusionFile = async (aid: string): Promise<Blob> => {
+export const downloadConclusionFile = async (aid: number): Promise<Blob> => {
     const response = await axiosInstance.get(
         `${ANALYSIS_ENDPOINTS.DOWNLOAD_CONCLUSION}/${aid}`,
         {

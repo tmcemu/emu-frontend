@@ -102,13 +102,13 @@ export const DoctorAnalysisTable = () => {
         }
     };
 
-    const handleDownloadStudy = async (fid: string) => {
+    const handleDownloadStudy = async (analysis_id: number) => {
         try {
-            const blob = await downloadStudyFile(fid);
+            const blob = await downloadStudyFile(analysis_id);
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `study_${fid}.pdf`;
+            a.download = `study_${analysis_id}.pdf`;
             document.body.appendChild(a);
             a.click();
             window.URL.revokeObjectURL(url);
@@ -118,13 +118,13 @@ export const DoctorAnalysisTable = () => {
         }
     };
 
-    const handleDownloadDiary = async (fid: string) => {
+    const handleDownloadDiary = async (analysis_id: number) => {
         try {
-            const blob = await downloadActivityDiary(fid);
+            const blob = await downloadActivityDiary(analysis_id);
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `diary_${fid}.jpg`;
+            a.download = `diary_${analysis_id}.jpg`;
             document.body.appendChild(a);
             a.click();
             window.URL.revokeObjectURL(url);
@@ -134,13 +134,13 @@ export const DoctorAnalysisTable = () => {
         }
     };
 
-    const handleDownloadConclusion = async (fid: string) => {
+    const handleDownloadConclusion = async (analysis_id: number) => {
         try {
-            const blob = await downloadConclusionFile(fid);
+            const blob = await downloadConclusionFile(analysis_id);
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `conclusion_${fid}.pdf`;
+            a.download = `conclusion_${analysis_id}.pdf`;
             document.body.appendChild(a);
             a.click();
             window.URL.revokeObjectURL(url);
@@ -169,7 +169,7 @@ export const DoctorAnalysisTable = () => {
                         <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleDownloadStudy(analysis.study_file_fid)}
+                            onClick={() => handleDownloadStudy(analysis.id)}
                         >
                             <Download className="h-4 w-4 mr-1"/>
                             Скачать исследование
@@ -177,7 +177,7 @@ export const DoctorAnalysisTable = () => {
                         <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleDownloadDiary(analysis.activity_diary_image_fid)}
+                            onClick={() => handleDownloadDiary(analysis.id)}
                         >
                             <Download className="h-4 w-4 mr-1"/>
                             Скачать дневник
@@ -244,7 +244,7 @@ export const DoctorAnalysisTable = () => {
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => handleDownloadConclusion(analysis.conclusion_file_fid)}
+                                onClick={() => handleDownloadConclusion(analysis.id)}
                             >
                                 <Download className="h-4 w-4 mr-1"/>
                                 Скачать заключение
