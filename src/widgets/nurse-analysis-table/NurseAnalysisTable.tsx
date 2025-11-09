@@ -10,7 +10,7 @@ import {useCreateAnalysis, useDraftAnalysis} from '@/features/analysis/create-an
 import {formatDate} from '@/shared/lib';
 
 export const NurseAnalysisTable = () => {
-    const {analyses, isLoading, error, reload} = useAnalyses();
+    const {analyses, isLoading, reload} = useAnalyses();
     const {create, isSubmitting} = useCreateAnalysis();
     const {
         draft,
@@ -201,38 +201,41 @@ export const NurseAnalysisTable = () => {
                             </TableCell>
                         </TableRow>
                     ) : (
-                        analyses.map((analysis) => (
-                            <TableRow key={analysis.id}>
-                                <TableCell>{analysis.id}</TableCell>
-                                <TableCell>{formatDate(analysis.created_at)}</TableCell>
-                                <TableCell>{analysis.analysis_type}</TableCell>
-                                <TableCell>
-                                    <div className="flex items-center gap-2">
-                                        <Badge variant={STATUS_CONFIG[analysis.status].variant}>
-                                            {STATUS_CONFIG[analysis.status].label}
-                                        </Badge>
-                                        {analysis.status !== 'pending' && (
-                                            <div className="flex gap-2">
+                        analyses.map((analysis) => {
+                            const statusConfig = STATUS_CONFIG[analysis.status] || STATUS_CONFIG.pending;
+                            return (
+                                <TableRow key={analysis.id}>
+                                    <TableCell>{analysis.id}</TableCell>
+                                    <TableCell>{formatDate(analysis.created_at)}</TableCell>
+                                    <TableCell>{analysis.analysis_type}</TableCell>
+                                    <TableCell>
+                                        <div className="flex items-center gap-2">
+                                            <Badge variant={statusConfig.variant}>
+                                                {statusConfig.label}
+                                            </Badge>
+                                            {analysis.status !== 'pending' && (
+                                                <div className="flex gap-2">
+                                                    <Button variant="ghost" size="sm">
+                                                        <Download className="h-4 w-4 mr-1"/>
+                                                        Исследование
+                                                    </Button>
+                                                    <Button variant="ghost" size="sm">
+                                                        <Download className="h-4 w-4 mr-1"/>
+                                                        Дневник
+                                                    </Button>
+                                                </div>
+                                            )}
+                                            {analysis.status === 'completed' && analysis.conclusion_file_fid && (
                                                 <Button variant="ghost" size="sm">
                                                     <Download className="h-4 w-4 mr-1"/>
-                                                    Исследование
+                                                    Результат
                                                 </Button>
-                                                <Button variant="ghost" size="sm">
-                                                    <Download className="h-4 w-4 mr-1"/>
-                                                    Дневник
-                                                </Button>
-                                            </div>
-                                        )}
-                                        {analysis.status === 'completed' && analysis.conclusion_file_fid && (
-                                            <Button variant="ghost" size="sm">
-                                                <Download className="h-4 w-4 mr-1"/>
-                                                Результат
-                                            </Button>
-                                        )}
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        ))
+                                            )}
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            );
+                        })
                     )}
                 </TableBody>
             </Table>

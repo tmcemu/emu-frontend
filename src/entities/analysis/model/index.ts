@@ -20,3 +20,4 @@ export type {
 
 export {ANALYSIS_TYPES, STATUS_CONFIG} from './constants';
 export {useAnalyses} from './useAnalyses';
+export {useDoctorAnalyses} from './useDoctorAnalyses';

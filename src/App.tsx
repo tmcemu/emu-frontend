@@ -2,6 +2,7 @@ import {BrowserRouter, Routes, Route, Navigate} from 'react-router-dom';
 import {Toaster} from '@/shared/ui/sonner';
 import {LoginPage} from '@/pages/login';
 import {NurseAnalysisTablePage} from '@/pages/nurse-analysis-table-page';
+import {DoctorAnalysisTablePage} from '@/pages/doctor-analysis-table-page';
 import {PrivateRoute} from '@/shared/components/PrivateRoute';
 import {useAuthStore} from '@/shared/store/authStore';
 import {AuthProvider} from '@/shared/providers/AuthProvider';
@@ -37,9 +38,7 @@ function App() {
                         path="/doctor/analysis"
                         element={
                             <PrivateRoute allowedRole="doctor">
-                                <div className="min-h-screen flex items-center justify-center">
-                                    <h1 className="text-2xl">Страница врача (в разработке)</h1>
-                                </div>
+                                <DoctorAnalysisTablePage/>
                             </PrivateRoute>
                         }
                     />

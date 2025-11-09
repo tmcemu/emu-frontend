@@ -2,7 +2,7 @@
  * Analysis Types
  */
 
-export type AnalysisStatus = 'pending' | 'in_progress' | 'completed' | 'rejected';
+export type AnalysisStatus = 'pending' | 'in_work' | 'completed' | 'rejected';
 
 export interface Analysis {
     id: number;

@@ -1,0 +1,1 @@
+export {DoctorAnalysisTable} from './DoctorAnalysisTable';
