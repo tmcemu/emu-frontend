@@ -157,7 +157,7 @@ export const DoctorAnalysisTable = () => {
                     <Button
                         onClick={() => handleTakeAnalysis(analysis.id)}
                         size="sm"
-                        className="bg-[#1e4c8f] hover:bg-[#1e4c8f]/90"
+                        className="bg-[#1e4c8f] hover:bg-[#1e4c8f]/90 ml-10"
                     >
                         Взять в работу
                     </Button>
@@ -165,7 +165,7 @@ export const DoctorAnalysisTable = () => {
 
             case 'in_work':
                 return (
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-8 flex-wrap ml-10">
                         <Button
                             variant="ghost"
                             size="sm"
