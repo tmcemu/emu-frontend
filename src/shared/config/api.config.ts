@@ -1,4 +1,4 @@
-export const API_BASE_URL = 'http://localhost/api/backend';
+export const API_BASE_URL = 'https://lk.tmcemu.ru/api/backend';
 
 
 export const ACCOUNT_ENDPOINTS = {
