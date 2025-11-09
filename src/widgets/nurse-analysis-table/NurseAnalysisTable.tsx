@@ -262,26 +262,6 @@ export const NurseAnalysisTable = () => {
                                             <Badge variant={statusConfig.variant}>
                                                 {statusConfig.label}
                                             </Badge>
-                                            {analysis.status !== 'pending' && (
-                                                <div className="flex gap-2">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => handleDownloadStudy(analysis.id)}
-                                                    >
-                                                        <Download className="h-4 w-4 mr-1"/>
-                                                        Исследование
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => handleDownloadDiary(analysis.id)}
-                                                    >
-                                                        <Download className="h-4 w-4 mr-1"/>
-                                                        Дневник
-                                                    </Button>
-                                                </div>
-                                            )}
                                             {analysis.status === 'completed' && analysis.conclusion_file_fid && (
                                                 <Button
                                                     variant="ghost"
