@@ -20,4 +20,7 @@ export {
     completeAnalysis,
     getAllAnalyses,
     getNurseAnalyses,
+    downloadStudyFile,
+    downloadActivityDiary,
+    downloadConclusionFile,
 } from './analysis';
